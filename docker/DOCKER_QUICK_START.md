@@ -9,24 +9,21 @@
 - Install and start Docker Desktop
 - Make sure it's running (green icon in system tray)
 
-### Step 2: Set Environment Variables
-Create a `.env` file in the project root (or use the existing one):
+### Step 2: Review Docker Environment Variables
+This stack uses [`docker/.env.docker`](D:\ML-CV Project\FINAL_YEAR_PROJECT\docker\.env.docker) so it doesn't clash with your local `.env` or other Docker projects:
 
 ```env
-# Database (already configured in docker-compose.yml)
-DATABASE_URL=postgresql://postgres:12345@postgres:5432/fyp_database
-
-# NextAuth (IMPORTANT: Change these in production!)
-NEXTAUTH_URL=http://localhost:3000
-NEXTAUTH_SECRET=your-secret-key-change-this-in-production
-JWT_SECRET=your-jwt-secret-change-this-in-production
-
-# Backend API
-UNIFIED_API_URL=http://backend:8000
-
-# Email (for verification)
-EMAIL_USER=your-email@gmail.com
-EMAIL_PASS=your-app-password
+POSTGRES_USER=postgres
+POSTGRES_PASSWORD=admin
+POSTGRES_DB=fyp_database
+FRONTEND_HOST_PORT=3001
+BACKEND_HOST_PORT=8002
+POSTGRES_HOST_PORT=5434
+NEXTAUTH_URL=http://localhost:3001
+NEXTAUTH_SECRET=change-this-to-a-long-random-string
+JWT_SECRET=change-this-to-a-long-random-string
+EMAIL_USER=
+EMAIL_PASS=
 ```
 
 ### Step 3: Run Everything!
@@ -38,7 +35,7 @@ docker-start.bat
 
 **Option B: Use Docker Compose directly**
 ```bash
-docker-compose up --build
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml up --build
 ```
 
 That's it! 🎉
@@ -47,9 +44,10 @@ That's it! 🎉
 
 Once running, access:
 - **Frontend**: http://localhost:3000
-- **Backend API**: http://localhost:8000
-- **API Docs**: http://localhost:8000/docs
-- **Database**: localhost:5432 (user: postgres, password: 12345)
+- **Frontend**: http://localhost:3001
+- **Backend API**: http://localhost:8002
+- **API Docs**: http://localhost:8002/docs
+- **Database**: localhost:5434 (user: postgres, password: admin)
 
 ## 🛑 Stop Everything
 
@@ -60,62 +58,62 @@ docker-stop.bat
 
 **Option B: Use Docker Compose**
 ```bash
-docker-compose down
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml down
 ```
 
 ## 📊 Check Status
 
 ```bash
 # View all running containers
-docker-compose ps
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml ps
 
 # View logs
-docker-compose logs -f
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml logs -f
 
 # View logs for specific service
-docker-compose logs -f frontend
-docker-compose logs -f backend
-docker-compose logs -f postgres
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml logs -f frontend
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml logs -f backend
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml logs -f postgres
 ```
 
 ## 🔧 Common Commands
 
 ### Rebuild After Code Changes
 ```bash
-docker-compose up --build
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml up --build
 ```
 
 ### Restart a Specific Service
 ```bash
-docker-compose restart frontend
-docker-compose restart backend
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml restart frontend
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml restart backend
 ```
 
 ### Access Container Shell
 ```bash
 # Frontend
-docker-compose exec frontend sh
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml exec frontend sh
 
 # Backend
-docker-compose exec backend bash
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml exec backend bash
 
 # Database
-docker-compose exec postgres psql -U postgres -d fyp_database
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml exec postgres psql -U postgres -d fyp_database
 ```
 
 ### Clean Everything (Fresh Start)
 ```bash
 # Stop and remove containers, networks, and volumes
-docker-compose down -v
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml down -v
 
 # Then rebuild
-docker-compose up --build
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml up --build
 ```
 
 ## ⚠️ Troubleshooting
 
 ### Port Already in Use
-If ports 3000, 8000, or 5432 are already in use:
+If ports 3001, 8002, or 5434 are already in use:
 1. Stop the conflicting service, OR
 2. Edit `docker-compose.yml` and change the port mappings
 
@@ -126,19 +124,19 @@ If ports 3000, 8000, or 5432 are already in use:
 ### Build Fails
 ```bash
 # Clean build (no cache)
-docker-compose build --no-cache
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml build --no-cache
 
 # Then start
-docker-compose up
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml up
 ```
 
 ### Database Connection Issues
 ```bash
 # Check if postgres is healthy
-docker-compose ps postgres
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml ps postgres
 
 # Check database logs
-docker-compose logs postgres
+docker compose --env-file docker/.env.docker -f docker/docker-compose.yml logs postgres
 ```
 
 ### Out of Memory
@@ -148,9 +146,9 @@ docker-compose logs postgres
 
 ## 📁 What Gets Dockerized?
 
-- ✅ **Frontend** (Next.js) - Port 3000
-- ✅ **Backend** (Python FastAPI) - Port 8000
-- ✅ **PostgreSQL Database** - Port 5432
+- ✅ **Frontend** (Next.js) - Port 3001
+- ✅ **Backend** (Python FastAPI) - Port 8002
+- ✅ **PostgreSQL Database** - Port 5434
 - ✅ **All Models** (mounted as volumes)
 - ✅ **Uploads Directory** (persistent storage)
 

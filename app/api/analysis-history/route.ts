@@ -153,6 +153,9 @@ export async function GET(request: NextRequest) {
           hiddenHands: true,
           gestureOnTable: true,
           selfTouch: true,
+          requestId: true,
+          processingStatus: true,
+          processingError: true,
           // Facial Analysis Score
           smileScore: true,
           finalScore: true,

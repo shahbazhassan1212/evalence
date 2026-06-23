@@ -60,7 +60,11 @@ export const authOptions: NextAuthOptions = {
             throw new Error("Invalid password")
           }
 
-          // No email verification check - users are auto-verified on signup
+          if (!user.isVerified) {
+            console.log("Login blocked: email not verified")
+            throw new Error("Please verify your email before logging in")
+          }
+
           console.log("Login successful for user:", user.email)
           return {
             id: user.id,

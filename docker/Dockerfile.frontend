@@ -1,46 +1,37 @@
-# Frontend Dockerfile (Next.js) - Uses pre-built output from local build
-# This approach copies the already-built .next folder into the image,
-# avoiding slow npm ci / npm run build inside Docker.
-
-FROM node:20-alpine AS runner
+FROM node:20-bookworm-slim AS deps
 WORKDIR /app
 
-ENV NODE_ENV production
-ENV NEXT_TELEMETRY_DISABLED 1
+ENV NEXT_TELEMETRY_DISABLED=1
 
-RUN apk add --no-cache libc6-compat
+COPY package.json package-lock.json ./
+RUN npm ci --legacy-peer-deps
 
-RUN addgroup --system --gid 1001 nodejs
-RUN adduser --system --uid 1001 nextjs
+FROM node:20-bookworm-slim AS builder
+WORKDIR /app
 
-# Copy the standalone server (includes node_modules it needs)
-COPY .next/standalone ./
+ENV NEXT_TELEMETRY_DISABLED=1
 
-# Copy static assets
-COPY .next/static ./.next/static
+COPY --from=deps /app/node_modules ./node_modules
+COPY . .
+RUN npx prisma generate && npm run build
 
-# Copy public folder
-COPY public ./public
+FROM node:20-bookworm-slim AS runner
+WORKDIR /app
 
-# Copy Prisma files for migrations
-COPY prisma ./prisma
-COPY node_modules/.prisma ./node_modules/.prisma
-COPY node_modules/@prisma ./node_modules/@prisma
-COPY node_modules/prisma ./node_modules/prisma
+ENV NODE_ENV=production
+ENV NEXT_TELEMETRY_DISABLED=1
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
 
-# Create startup script to run migrations before starting
-RUN echo '#!/bin/sh' > /app/start.sh && \
-    echo 'echo "Running database migrations..."' >> /app/start.sh && \
-    echo 'npx prisma migrate deploy || true' >> /app/start.sh && \
-    echo 'echo "Starting Next.js server..."' >> /app/start.sh && \
-    echo 'node server.js' >> /app/start.sh && \
-    chmod +x /app/start.sh
+RUN groupadd --system --gid 1001 nodejs && useradd --system --uid 1001 --gid 1001 nextjs
+
+COPY --from=builder /app/.next/standalone ./
+COPY --from=builder /app/.next/static ./.next/static
+COPY --from=builder /app/public ./public
+RUN printf '#!/bin/sh\nset -e\necho \"Starting Next.js server...\"\nnode server.js\n' > /app/start.sh && chmod +x /app/start.sh
 
 USER nextjs
 
 EXPOSE 3000
-
-ENV PORT 3000
-ENV HOSTNAME "0.0.0.0"
 
 CMD ["/app/start.sh"]

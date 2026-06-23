@@ -1,5 +1,5 @@
-# Dependencies (keeping node_modules for pre-built Docker approach)
-# node_modules  -- needed for pre-built copy
+# Dependencies
+node_modules
 npm-debug.log
 pnpm-debug.log
 yarn-error.log
@@ -10,8 +10,8 @@ yarn-error.log
 coverage
 .nyc_output
 
-# Next.js (keeping .next for pre-built Docker approach)
-# .next  -- needed for pre-built copy
+# Next.js
+.next
 out
 build
 dist
@@ -46,6 +46,8 @@ __pycache__
 venv/
 env/
 ENV/
+.venv/
+.venv_local/
 mediapipe_env_311/
 *.egg-info/
 .pytest_cache/
@@ -58,11 +60,6 @@ mediapipe_env_311/
 # Git
 .git
 .gitignore
-
-# Docker
-Dockerfile*
-docker-compose*.yml
-.dockerignore
 
 # Documentation
 *.md

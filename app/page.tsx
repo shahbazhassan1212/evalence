@@ -5,7 +5,7 @@ import { motion } from "framer-motion"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
 import { Badge } from "@/components/ui/badge"
-import { Eye, Mic, Brain, Upload, Play, BarChart3, Zap, Shield, Target } from "lucide-react"
+import { Eye, Brain, Upload, Play, BarChart3, Zap, Shield, Target } from "lucide-react"
 import { useRouter } from "next/navigation"
 import { FeatureCard } from "@/components/feature-card"
 import { VideoAnalysisModal } from "@/components/video-analysis-modal"
@@ -50,20 +50,20 @@ export default function HomePage() {
   const features = [
     {
       icon: Eye,
-      title: "Real-time Body Language Scoring",
+      title: "Gesture-Focused Body Language Scoring",
       description:
-        "Advanced AI analyzes your posture, gestures, and overall body language to provide instant feedback.",
+        "Advanced AI evaluates hand visibility, table positioning, and movement patterns to provide practical interview feedback.",
       color: "from-gray-600 to-gray-800",
     },
     {
-      icon: Mic,
-      title: "Eye Contact & Gesture Analysis",
-      description: "Track eye contact patterns and gesture effectiveness with precision computer vision technology.",
+      icon: Brain,
+      title: "Actionable Coaching Insights",
+      description: "Turn raw gesture scores into specific coaching tips you can apply in your next practice session.",
       color: "from-gray-700 to-gray-900",
     },
     {
-      icon: Brain,
-      title: "HR-Validated Confidence Evaluation",
+      icon: Eye,
+      title: "Research-Aligned Feedback",
       description: "Get confidence scores based on proven HR assessment criteria and industry standards.",
       color: "from-gray-800 to-black",
     },
@@ -121,8 +121,8 @@ export default function HomePage() {
               Evaluate Your Interview Performance with AI
             </h1>
             <p className="text-xl md:text-2xl text-gray-300 mb-12 max-w-3xl mx-auto leading-relaxed">
-              Get instant, actionable feedback on your interview skills with our cutting-edge AI technology. Improve
-              your confidence, body language, and communication.
+              Practice with a gesture-first interview coach that scores visible hand behavior, table posture, and confidence cues,
+              then turns them into actionable feedback.
             </p>
           </motion.div>
 
@@ -165,7 +165,7 @@ export default function HomePage() {
               Advanced AI Features
             </h2>
             <p className="text-xl text-gray-300 max-w-2xl mx-auto">
-              Our sophisticated AI analyzes every aspect of your interview performance
+              Our current production pipeline focuses on the nonverbal signals this project measures most reliably today
             </p>
           </motion.div>
 
@@ -190,6 +190,7 @@ export default function HomePage() {
               See It In Action
             </h2>
             <p className="text-xl text-gray-300">Upload a short interview video and get instant AI-powered feedback</p>
+            <p className="text-sm text-gray-500 mt-3">Primary supported output: gesture analysis. Additional modalities are being iterated on separately.</p>
           </motion.div>
 
           <Card className="bg-gray-900/50 border-gray-700/50 backdrop-blur-sm shadow-2xl">
@@ -210,7 +211,7 @@ export default function HomePage() {
                 <Upload className="w-12 h-12 mx-auto mb-4 text-gray-400" />
                 <p className="text-gray-300">Click to upload or drag and drop</p>
                 <p className="text-sm text-gray-500 mt-2">MP4, MOV up to 100MB</p>
-                <p className="text-xs text-gray-600 mt-2">Login required to upload videos</p>
+                <p className="text-xs text-gray-600 mt-2">Gesture-focused analysis with login-required result tracking</p>
               </motion.div>
             </CardContent>
           </Card>

@@ -1,18 +1,19 @@
+name: evalence
+
 services:
   # PostgreSQL Database
   postgres:
     image: postgres:15-alpine
-    container_name: fyp-postgres
     environment:
-      POSTGRES_USER: postgres
-      POSTGRES_PASSWORD: 12345
-      POSTGRES_DB: fyp_database
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
     ports:
-      - "5433:5432"  # Using 5433 externally since local PostgreSQL uses 5432
+      - "${POSTGRES_HOST_PORT:-5434}:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -24,12 +25,11 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.backend
-    container_name: fyp-backend
     environment:
-      - DATABASE_URL=postgresql://postgres:12345@postgres:5432/fyp_database
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
       - PYTHONUNBUFFERED=1
     ports:
-      - "8000:8000"
+      - "${BACKEND_HOST_PORT:-8002}:8000"
     volumes:
       - ../Models:/app/Models
       - ../uploads:/app/uploads
@@ -45,17 +45,16 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile.frontend
-    container_name: fyp-frontend
     environment:
-      - DATABASE_URL=postgresql://postgres:12345@postgres:5432/fyp_database
-      - NEXTAUTH_URL=http://localhost:3000
-      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET:-your-secret-key-change-this}
-      - JWT_SECRET=${JWT_SECRET:-your-jwt-secret-change-this}
+      - DATABASE_URL=postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB}
+      - NEXTAUTH_URL=${NEXTAUTH_URL}
+      - NEXTAUTH_SECRET=${NEXTAUTH_SECRET}
+      - JWT_SECRET=${JWT_SECRET}
       - UNIFIED_API_URL=http://backend:8000
-      - EMAIL_USER=${EMAIL_USER:-}
-      - EMAIL_PASS=${EMAIL_PASS:-}
+      - EMAIL_USER=${EMAIL_USER}
+      - EMAIL_PASS=${EMAIL_PASS}
     ports:
-      - "3000:3000"
+      - "${FRONTEND_HOST_PORT:-3001}:3000"
     depends_on:
       postgres:
         condition: service_healthy

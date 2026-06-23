@@ -22,6 +22,7 @@ import { AuthModal } from "@/components/auth-modal"
 
 interface AnalysisHistory {
   id: string
+  requestId?: string
   videoName: string
   videoFileName: string
   // Gesture Analysis Scores
@@ -35,6 +36,8 @@ interface AnalysisHistory {
   gestureFrames: number | null
   facialFrames: number | null
   processingTime: number | null
+  processingStatus?: string | null
+  processingError?: string | null
   gestureSuccess: boolean
   facialSuccess: boolean
   createdAt: string
@@ -100,6 +103,16 @@ export default function HistoryPage() {
     return score.toFixed(2)
   }
 
+  const getStatusBadgeClass = (status?: string | null) => {
+    if (status === "PROCESSING" || status === "PENDING") {
+      return "bg-yellow-900/50 text-yellow-300 border-yellow-700"
+    }
+    if (status === "FAILED") {
+      return "bg-red-900/50 text-red-300 border-red-700"
+    }
+    return "bg-green-900/50 text-green-300 border-green-700"
+  }
+
   if (!isLoggedIn) {
     return null
   }
@@ -139,7 +152,7 @@ export default function HistoryPage() {
           <h1 className="text-4xl font-bold mb-2 bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent">
             Your Analysis History
           </h1>
-          <p className="text-gray-300 text-lg">View all your previous gesture and facial expression analyses</p>
+          <p className="text-gray-300 text-lg">View your tracked interview analyses, including completed, in-progress, and failed runs.</p>
         </motion.div>
 
         {/* Loading State */}
@@ -213,6 +226,11 @@ export default function HistoryPage() {
                         </div>
                       </div>
                       <div className="flex gap-2">
+                        {analysis.processingStatus && (
+                          <Badge className={getStatusBadgeClass(analysis.processingStatus)}>
+                            {analysis.processingStatus}
+                          </Badge>
+                        )}
                         {analysis.gestureSuccess && (
                           <Badge className="bg-green-900/50 text-green-300 border-green-700">
                             <Hand className="w-3 h-3 mr-1" />
@@ -229,6 +247,18 @@ export default function HistoryPage() {
                     </div>
                   </CardHeader>
                   <CardContent>
+                    {analysis.processingStatus === "FAILED" && analysis.processingError && (
+                      <div className="mb-4 rounded-lg border border-red-800/50 bg-red-900/20 p-3 text-sm text-red-300">
+                        {analysis.processingError}
+                      </div>
+                    )}
+
+                    {analysis.processingStatus && (analysis.processingStatus === "PROCESSING" || analysis.processingStatus === "PENDING") && (
+                      <div className="mb-4 rounded-lg border border-yellow-800/50 bg-yellow-900/20 p-3 text-sm text-yellow-300">
+                        This analysis is still in progress. Results will appear here automatically after completion.
+                      </div>
+                    )}
+
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                       {/* Gesture Analysis Results */}
                       {analysis.gestureSuccess && (

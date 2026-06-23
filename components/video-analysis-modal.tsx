@@ -135,7 +135,7 @@ export function VideoAnalysisModal({ open, onOpenChange }: VideoAnalysisModalPro
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto bg-gray-900 border-gray-700 text-white">
         <DialogHeader>
           <DialogTitle className="text-2xl font-bold bg-gradient-to-r from-white to-gray-400 bg-clip-text text-transparent">
-            AI Video Analysis
+            Gesture-First Video Analysis
           </DialogTitle>
         </DialogHeader>
 
@@ -147,6 +147,7 @@ export function VideoAnalysisModal({ open, onOpenChange }: VideoAnalysisModalPro
                 <Upload className="w-5 h-5" />
                 Upload Video for Analysis
               </CardTitle>
+              <p className="text-sm text-gray-400">Primary supported output: gesture analysis. Supplemental facial results may appear only when available.</p>
             </CardHeader>
             <CardContent>
               <div className="space-y-4">
@@ -300,7 +301,7 @@ export function VideoAnalysisModal({ open, onOpenChange }: VideoAnalysisModalPro
                       <CardHeader>
                         <CardTitle className="text-white flex items-center gap-2">
                           <Brain className="w-5 h-5" />
-                          Smile & Facial Expression Analysis
+                          Supplemental Facial Analysis
                         </CardTitle>
                       </CardHeader>
                       <CardContent>

@@ -42,6 +42,7 @@ interface Interview {
   company: string
   score: number | null
   status: string | null
+  processingStatus?: string | null
   isNew: boolean
   isEmpty?: boolean
   createdAt?: string
@@ -61,6 +62,19 @@ export default function DashboardPage() {
   const [loadingInterviews, setLoadingInterviews] = useState(true)
   const [latestOverallScore, setLatestOverallScore] = useState<number | null>(null)
   const [previousOverallScore, setPreviousOverallScore] = useState<number | null>(null)
+
+  const getInterviewStatusLabel = (analysis: any, overallScore: number | null) => {
+    if (analysis.processingStatus === "PROCESSING" || analysis.processingStatus === "PENDING") {
+      return "Processing"
+    }
+    if (analysis.processingStatus === "FAILED") {
+      return "Failed"
+    }
+    if (overallScore === null || overallScore === undefined) {
+      return null
+    }
+    return overallScore >= 8 ? "Excellent" : overallScore >= 6 ? "Good" : overallScore >= 4 ? "Fair" : "Needs Improvement"
+  }
   
   // Get user's first name for greeting
   const userName = user?.name?.split(' ')[0] || user?.email?.split('@')[0] || 'there'
@@ -125,7 +139,8 @@ export default function DashboardPage() {
             date: formattedDate,
             company: niceName,
             score: overallScore,
-            status: overallScore ? (overallScore >= 8 ? 'Excellent' : overallScore >= 6 ? 'Good' : overallScore >= 4 ? 'Fair' : 'Needs Improvement') : null,
+            status: getInterviewStatusLabel(analysis, overallScore),
+            processingStatus: analysis.processingStatus,
             isNew: index === 0,
             createdAt: analysis.createdAt,
             finalScore: analysis.finalScore,
@@ -182,13 +197,14 @@ export default function DashboardPage() {
               date: new Date(analysis.createdAt).toLocaleDateString('en-US', { day: 'numeric', month: 'short' }),
               company: `Interview ${interviewNumber}`,
               score: overallScore,
-              status: overallScore ? (overallScore >= 8 ? 'Excellent' : overallScore >= 6 ? 'Good' : overallScore >= 4 ? 'Fair' : 'Needs Improvement') : null,
+              status: getInterviewStatusLabel(analysis, overallScore),
+              processingStatus: analysis.processingStatus,
               isNew: index === 0,
               createdAt: analysis.createdAt,
               finalScore: analysis.finalScore,
             }
           })
-          const filteredInterviews = allInterviewsData.filter((i: Interview) => i.score !== null)
+          const filteredInterviews = allInterviewsData.filter((i: Interview) => i.score !== null && i.processingStatus === "COMPLETED")
           setAllInterviews(filteredInterviews)
           console.log('All interviews for chart:', filteredInterviews.length, filteredInterviews)
         } else {
@@ -960,7 +976,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <CardTitle className="text-white">Facial Expression Analysis</CardTitle>
                 <CardDescription className="text-gray-400">
-                  AI-powered analysis of your facial expressions and engagement (1-7 scale)
+                  Supplemental facial analysis for runs where that data is available
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -997,7 +1013,7 @@ export default function DashboardPage() {
               <CardHeader>
                 <CardTitle className="text-white">Voice Confidence Analysis</CardTitle>
                 <CardDescription className="text-gray-400">
-                  AI-powered analysis of your voice tone and confidence (1-10 scale)
+                  Supplemental voice analysis from older or alternate runs when available
                 </CardDescription>
               </CardHeader>
               <CardContent>
@@ -1114,7 +1130,16 @@ export default function DashboardPage() {
                           <span className="text-gray-500">—</span>
                         ) : (
                           <>
-                      <Badge variant="secondary" className="bg-gray-700/50 text-gray-300 border-gray-600">
+                      <Badge
+                        variant="secondary"
+                        className={
+                          interview.status === "Processing"
+                            ? "bg-yellow-900/40 text-yellow-300 border-yellow-700"
+                            : interview.status === "Failed"
+                              ? "bg-red-900/40 text-red-300 border-red-700"
+                              : "bg-gray-700/50 text-gray-300 border-gray-600"
+                        }
+                      >
                         {interview.status}
                       </Badge>
                             <Link href="/history">
@@ -1123,7 +1148,7 @@ export default function DashboardPage() {
                             size="sm"
                             className="text-gray-300 hover:text-white hover:bg-gray-700/50"
                           >
-                            View Analysis
+                            {interview.status === "Processing" ? "View Status" : "View Analysis"}
                           </Button>
                         </Link>
                           </>

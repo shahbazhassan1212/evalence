@@ -1,11 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
-  typescript: {
-    ignoreBuildErrors: true,
-  },
+  // Enforce linting and TypeScript build errors so issues are visible in CI
+  eslint: {},
+  typescript: {},
   images: {
     unoptimized: true,
   },
@@ -13,6 +10,7 @@ const nextConfig = {
   output: 'standalone',
   // API Routes configuration for large video uploads
   experimental: {
+    workerThreads: true,
     serverActions: {
       bodySizeLimit: '500mb', // Increased for large videos
     },

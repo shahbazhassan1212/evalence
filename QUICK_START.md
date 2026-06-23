@@ -4,141 +4,120 @@
 
 Before running setup, ensure you have:
 
-1. **Python 3.11** - Installed and added to PATH
-   - Check: Open new terminal and run `python --version`
-   - If not working, follow Python PATH setup in main guide
+1. **Python 3.11**
+   - Check with `python --version`
+2. **Node.js 22+**
+3. **PostgreSQL 15+**
 
-2. **Node.js 22+** - ✅ Already installed
-   - Version: v22.17.1
+## Current Stable Scope
 
-3. **PostgreSQL 15+** - Must be installed
-   - Download: https://www.postgresql.org/download/windows/
-   - Remember the postgres password you set!
+The current stable runtime path is:
+- Next.js frontend
+- PostgreSQL + Prisma for authentication and history
+- Python unified API for gesture analysis
+
+Gesture analysis is the primary supported production output right now. Facial and voice analysis code exists in the repository, but it is not the main stable pipeline.
 
 ## Setup Steps
 
 ### 1. Run Automated Setup
 
-Open terminal in project directory and run:
+In the project directory:
 
 ```bash
 setup.bat
 ```
 
 This will:
-- Create Python virtual environment
-- Install all Python dependencies
-- Install all Node.js dependencies
-- Set up environment configuration
-- Generate Prisma client
+- Create the Python virtual environment
+- Install Python dependencies
+- Install Node.js dependencies
+- Generate the Prisma client
 
 ### 2. Set Up Database
 
-After setup.bat completes:
+Create the database and user:
 
-1. **Open pgAdmin 4** or use command line psql
-2. **Create the database:**
-   ```sql
-   CREATE DATABASE fyp_database;
-   CREATE USER fyp_user WITH PASSWORD 'ABCDEFGHIJ';
-   GRANT ALL PRIVILEGES ON DATABASE fyp_database TO fyp_user;
-   ```
+```sql
+CREATE DATABASE fyp_database;
+CREATE USER fyp_user WITH PASSWORD 'ABCDEFGHIJ';
+GRANT ALL PRIVILEGES ON DATABASE fyp_database TO fyp_user;
+```
 
-3. **Run migrations:**
-   ```bash
-   npx prisma migrate dev --name init
-   ```
+Then run:
+
+```bash
+npx prisma migrate dev --name init
+```
 
 ### 3. Start Development Servers
 
-Run both servers with one command:
+Recommended:
 
 ```bash
 start_dev.bat
 ```
 
-Or manually:
+Manual option:
 
-**Terminal 1 - Python API:**
+Terminal 1:
+
 ```bash
 venv\Scripts\activate
-python start_api.py
+python unified_models_api.py
 ```
 
-**Terminal 2 - Next.js:**
+Terminal 2:
+
 ```bash
 npm run dev
 ```
 
 ### 4. Access the Application
 
-- **Frontend:** http://localhost:3000
-- **Python API:** http://localhost:8000
-- **API Docs:** http://localhost:8000/docs
+- Frontend: `http://localhost:3000`
+- Python API: `http://localhost:8000`
+- API Docs: `http://localhost:8000/docs`
+
+## What To Expect
+
+- Upload a short interview video
+- Receive gesture-focused analysis
+- Track completed, in-progress, and failed runs in the dashboard/history
+
+## Project Structure
+
+```text
+app/                         Next.js frontend
+components/                  React components
+Models/                      Gesture and smile model assets
+voice_confidence_production/ Experimental voice analysis code
+prisma/                      Database schema and migrations
+unified_models_api.py        Main Python analysis server
+package.json                 Node.js dependencies
+requirements.txt             Python dependencies
+```
 
 ## Troubleshooting
 
 ### Python not found
-- Add Python to PATH (see main setup guide)
-- Restart terminal after adding to PATH
+- Add Python to PATH
+- Restart the terminal
 
 ### PostgreSQL connection error
-- Check PostgreSQL is running
-- Verify DATABASE_URL in `.env.local`
-- Test connection with pgAdmin
+- Verify PostgreSQL is running
+- Verify `DATABASE_URL`
+- Run `npx prisma generate` if needed
 
-### Port already in use
-- Python API (8000): Stop other processes using this port
-- Next.js (3000): Stop other dev servers
+### Python API unavailable
+- Ensure `unified_models_api.py` is running on port `8000`
 
-### Prisma errors
-- Run: `npx prisma generate`
-- Check database is created
-- Verify DATABASE_URL format
-
-## Project Structure
-
-```
-├── app/                    # Next.js frontend
-│   ├── api/               # API routes
-│   ├── auth/              # Authentication pages
-│   ├── dashboard/         # Dashboard page
-│   └── upload/            # Video upload page
-├── components/            # React components
-├── gesture_analysis_api/  # Gesture analysis backend
-├── voice_confidence_production/  # Voice analysis
-├── prisma/               # Database schema
-├── requirements.txt      # Python dependencies
-├── package.json          # Node.js dependencies
-└── start_api.py         # Python API startup script
-```
-
-## Common Tasks
-
-### Reset Database
-```bash
-npx prisma migrate reset
-npx prisma migrate dev
-```
-
-### Update Dependencies
-```bash
-# Python
-venv\Scripts\activate
-pip install -r requirements.txt --upgrade
-
-# Node.js
-npm update
-```
-
-### View Database
-```bash
-npx prisma studio
-```
+### Long analysis runs
+- The app now tracks request IDs for long-running uploads
+- If a live response is interrupted, check the dashboard/history or retry status polling in the UI
 
 ## Need Help?
 
-Check the detailed guides:
-- `SETUP_INSTRUCTIONS.md` - Gesture API integration
-- `AUTHENTICATION_SETUP.md` - Auth system details
-- `gesture_analysis_api/README.md` - API documentation
+- `SETUP_INSTRUCTIONS.md` - backend integration notes
+- `AUTHENTICATION_SETUP.md` - auth system details
+- `UNIFIED_API_QUICKSTART.md` - unified API notes

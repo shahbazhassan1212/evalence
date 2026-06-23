@@ -8,6 +8,13 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum AnalysisStatus {
+  PENDING
+  PROCESSING
+  COMPLETED
+  FAILED
+}
+
 model users {
   id               String            @id @default(cuid())
   email            String            @unique
@@ -24,8 +31,11 @@ model users {
 model analysis_history {
   id                String   @id @default(cuid())
   userId            String
+  requestId         String   @unique
   videoName         String
   videoFileName     String
+  processingStatus  AnalysisStatus @default(PENDING)
+  processingError   String?
   
   // Gesture Analysis Scores (1-10 scale)
   handsOnTable      Float?
@@ -47,9 +57,13 @@ model analysis_history {
   facialSuccess     Boolean  @default(false)
   
   createdAt         DateTime @default(now())
+  startedAt         DateTime @default(now())
+  completedAt       DateTime?
   
   user              users     @relation(fields: [userId], references: [id], onDelete: Cascade)
   
   @@index([userId])
   @@index([createdAt])
+  @@index([requestId])
+  @@index([processingStatus])
 }
