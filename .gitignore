@@ -57,6 +57,7 @@ MANIFEST
 
 # Virtual environments
 mediapipe_env_311/
+ .venv_local/
 venv/
 env/
 ENV/
